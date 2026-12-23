@@ -1,5 +1,5 @@
 /*
- * Der Beutemeister in Foundry.
+ * Roll for Loot in Foundry.
  *
  * Der Ablauf, und zwar genau dieser, weil alles andere am Tisch nicht
  * funktioniert hat:
@@ -21,7 +21,7 @@
  * vermerkt werden muss, erledigt der SL über den Socket.
  */
 
-const MODULE_ID = 'beutemeister';
+const MODULE_ID = 'roll-for-loot';
 const { ApplicationV2 } = foundry.applications.api;
 
 const esc = foundry.utils.escapeHTML
@@ -124,7 +124,7 @@ async function probeWerfen(actor, skill) {
     try {
       ergebnis = await actor.rollSkill(skill);
     } catch (err2) {
-      ui.notifications.error('Beutemeister: Die Probe ließ sich nicht werfen.');
+      ui.notifications.error('Roll for Loot: Die Probe ließ sich nicht werfen.');
       console.error(`${MODULE_ID} |`, err, err2);
       return null;
     }
@@ -149,29 +149,29 @@ async function probeWerfen(actor, skill) {
 
 function anforderungHtml(daten, erledigt) {
   const { teil, kreatur, zielName } = daten;
-  const skillName = window.Beutemeister.skills.skillName(teil.skill);
+  const skillName = window.RollForLoot.skills.skillName(teil.skill);
 
-  return `<div class="bm-card bm-anforderung">
-    <header class="bm-kopf">
+  return `<div class="rfl-card rfl-anforderung">
+    <header class="rfl-kopf">
       <i class="fa-solid fa-knife-kitchen"></i>
       <div>
         <h3>${esc(teil.name)}</h3>
-        <span class="bm-von">von ${esc(kreatur.name)}</span>
+        <span class="rfl-von">von ${esc(kreatur.name)}</span>
       </div>
     </header>
-    <div class="bm-probe">
-      <span class="bm-skill">${esc(skillName)}</span>
-      <span class="bm-sg">SG ${teil.dc}</span>
+    <div class="rfl-probe">
+      <span class="rfl-skill">${esc(skillName)}</span>
+      <span class="rfl-sg">SG ${teil.dc}</span>
     </div>
-    ${teil.use ? `<p class="bm-zweck">${esc(teil.use)}</p>` : ''}
-    <p class="bm-ziel">Angefordert von <strong>${esc(zielName)}</strong></p>
+    ${teil.use ? `<p class="rfl-zweck">${esc(teil.use)}</p>` : ''}
+    <p class="rfl-ziel">Angefordert von <strong>${esc(zielName)}</strong></p>
     ${erledigt
-    ? '<p class="bm-fertig"><i class="fa-solid fa-check"></i> Erledigt.</p>'
-    : `<div class="bm-knoepfe">
-          <button type="button" data-bm="wuerfeln">
+    ? '<p class="rfl-fertig"><i class="fa-solid fa-check"></i> Erledigt.</p>'
+    : `<div class="rfl-knoepfe">
+          <button type="button" data-rfl="wuerfeln">
             <i class="fa-solid fa-dice-d20"></i> Würfeln
           </button>
-          <button type="button" data-bm="eintragen" class="bm-gm">
+          <button type="button" data-rfl="eintragen" class="rfl-gm">
             <i class="fa-solid fa-pen"></i> Ergebnis eintragen
           </button>
         </div>`}
@@ -180,45 +180,45 @@ function anforderungHtml(daten, erledigt) {
 
 function ergebnisHtml(daten) {
   const { ergebnis, teil, kreatur, check, eingesackt } = daten;
-  const skillName = window.Beutemeister.skills.skillName(check.skill);
+  const skillName = window.RollForLoot.skills.skillName(check.skill);
   const abstand = ergebnis.margin >= 0 ? `+${ergebnis.margin}` : String(ergebnis.margin);
 
   let beute = '';
   if (ergebnis.geschafft) {
-    beute = `<div class="bm-beute">
-      <span class="bm-menge">${ergebnis.amount}&times;</span>
-      <span class="bm-was">${esc(ergebnis.name)}</span>
-      ${ergebnis.quality ? `<span class="bm-zustand">${esc(ergebnis.quality)}</span>` : ''}
-      <span class="bm-wert">${ergebnis.value} GM</span>
+    beute = `<div class="rfl-beute">
+      <span class="rfl-menge">${ergebnis.amount}&times;</span>
+      <span class="rfl-was">${esc(ergebnis.name)}</span>
+      ${ergebnis.quality ? `<span class="rfl-zustand">${esc(ergebnis.quality)}</span>` : ''}
+      <span class="rfl-wert">${ergebnis.value} GM</span>
     </div>`;
   }
 
   const knopf = ergebnis.geschafft && !eingesackt
-    ? `<div class="bm-knoepfe">
-        <button type="button" data-bm="einsacken">
+    ? `<div class="rfl-knoepfe">
+        <button type="button" data-rfl="einsacken">
           <i class="fa-solid fa-sack"></i> Ins Inventar
         </button>
       </div>`
     : eingesackt
-      ? '<p class="bm-fertig"><i class="fa-solid fa-check"></i> Eingesackt.</p>'
+      ? '<p class="rfl-fertig"><i class="fa-solid fa-check"></i> Eingesackt.</p>'
       : '';
 
-  return `<div class="bm-card bm-ergebnis bm-${ergebnis.tier}">
-    <header class="bm-kopf">
+  return `<div class="rfl-card rfl-ergebnis rfl-${ergebnis.tier}">
+    <header class="rfl-kopf">
       <div>
         <h3>${esc(ergebnis.label)}</h3>
-        <span class="bm-von">${esc(teil.name)} von ${esc(kreatur.name)}</span>
+        <span class="rfl-von">${esc(teil.name)} von ${esc(kreatur.name)}</span>
       </div>
     </header>
-    <div class="bm-probe">
-      <span class="bm-skill">${esc(skillName)} ${check.total}</span>
-      <span class="bm-sg">gegen SG ${check.dc}</span>
-      <span class="bm-abstand">${abstand}</span>
+    <div class="rfl-probe">
+      <span class="rfl-skill">${esc(skillName)} ${check.total}</span>
+      <span class="rfl-sg">gegen SG ${check.dc}</span>
+      <span class="rfl-abstand">${abstand}</span>
     </div>
-    ${ergebnis.kritisch === 'hoch' ? '<p class="bm-krit">Natürliche 20.</p>' : ''}
-    ${ergebnis.kritisch === 'tief' ? '<p class="bm-krit">Natürliche 1.</p>' : ''}
+    ${ergebnis.kritisch === 'hoch' ? '<p class="rfl-krit">Natürliche 20.</p>' : ''}
+    ${ergebnis.kritisch === 'tief' ? '<p class="rfl-krit">Natürliche 1.</p>' : ''}
     ${beute}
-    <p class="bm-text">${esc(ergebnis.text)}</p>
+    <p class="rfl-text">${esc(ergebnis.text)}</p>
     ${knopf}
   </div>`;
 }
@@ -229,7 +229,7 @@ class ErnteApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: `${MODULE_ID}-dialog`,
     tag: 'div',
-    classes: ['beutemeister'],
+    classes: ['roll-for-loot'],
     window: { title: 'Ernten', icon: 'fa-solid fa-knife-kitchen', resizable: true },
     position: { width: 620, height: 680 },
     actions: {
@@ -243,7 +243,7 @@ class ErnteApp extends ApplicationV2 {
     super(options);
     this.actor = actor;
     this.kreatur = creatureFrom(actor);
-    this.profil = window.Beutemeister.profile(this.kreatur);
+    this.profil = window.RollForLoot.profile(this.kreatur);
     this.erledigt = geerntet(actor);
     this.message = null;
   }
@@ -284,7 +284,7 @@ class ErnteApp extends ApplicationV2 {
   }
 
   skillOptionen(gewaehlt) {
-    return window.Beutemeister.skills.skillList()
+    return window.RollForLoot.skills.skillList()
       .map((s) => `<option value="${s.key}"${s.key === gewaehlt ? ' selected' : ''}>`
         + `${esc(s.name)}</option>`)
       .join('');
@@ -294,21 +294,21 @@ class ErnteApp extends ApplicationV2 {
     const zustand = this.erledigt[teil.id];
     const weg = !!zustand && game.settings.get(MODULE_ID, 'einmalig');
 
-    return `<li class="bm-zeile${weg ? ' bm-weg' : ''}">
-      <label class="bm-nimm">
-        <input type="checkbox" class="bm-take" data-id="${teil.id}"${weg ? ' disabled' : ''}>
-        <span class="bm-name">${esc(teil.name)}</span>
+    return `<li class="rfl-zeile${weg ? ' rfl-weg' : ''}">
+      <label class="rfl-nimm">
+        <input type="checkbox" class="rfl-take" data-id="${teil.id}"${weg ? ' disabled' : ''}>
+        <span class="rfl-name">${esc(teil.name)}</span>
       </label>
-      <div class="bm-felder">
-        <select class="bm-skill-sel" data-id="${teil.id}"${weg ? ' disabled' : ''}>
+      <div class="rfl-felder">
+        <select class="rfl-skill-sel" data-id="${teil.id}"${weg ? ' disabled' : ''}>
           ${this.skillOptionen(teil.skill)}
         </select>
-        <label>SG <input type="number" class="bm-dc" data-id="${teil.id}"
+        <label>SG <input type="number" class="rfl-dc" data-id="${teil.id}"
           value="${teil.dc}" min="1" max="40"${weg ? ' disabled' : ''}></label>
-        <span class="bm-info">${esc(teil.amount)} Stk · ${teil.value} GM</span>
+        <span class="rfl-info">${esc(teil.amount)} Stk · ${teil.value} GM</span>
       </div>
-      ${teil.use ? `<p class="bm-zweck">${esc(teil.use)}</p>` : ''}
-      ${weg ? `<p class="bm-fertig">Schon abgearbeitet (${esc(zustand)}).</p>` : ''}
+      ${teil.use ? `<p class="rfl-zweck">${esc(teil.use)}</p>` : ''}
+      ${weg ? `<p class="rfl-fertig">Schon abgearbeitet (${esc(zustand)}).</p>` : ''}
     </li>`;
   }
 
@@ -319,30 +319,30 @@ class ErnteApp extends ApplicationV2 {
       ? `eigener Eintrag „${esc(this.profil.quelle)}"`
       : `Rückfall auf die Art „${esc(artName)}"`;
 
-    let html = '<div class="bm-wrap">';
+    let html = '<div class="rfl-wrap">';
 
-    html += `<p class="bm-hinweis">${esc(k.name)} · ${esc(artName)} · HG ${crLabel(k.cr)}`
-      + ` · ${esc(k.size)} <span class="bm-quelle">(${quelle})</span></p>`;
+    html += `<p class="rfl-hinweis">${esc(k.name)} · ${esc(artName)} · HG ${crLabel(k.cr)}`
+      + ` · ${esc(k.size)} <span class="rfl-quelle">(${quelle})</span></p>`;
 
     if (!this.profil.teile.length) {
-      html += '<p class="bm-leer">Hier ist nichts zu holen.</p></div>';
+      html += '<p class="rfl-leer">Hier ist nichts zu holen.</p></div>';
       return html;
     }
 
     if (this.message) {
-      html += `<div class="bm-note ${this.message.level}">${esc(this.message.text)}</div>`;
+      html += `<div class="rfl-note ${this.message.level}">${esc(this.message.text)}</div>`;
     }
 
-    html += '<div class="bm-knoepfe bm-oben">'
+    html += '<div class="rfl-knoepfe rfl-oben">'
       + '<button type="button" data-action="alle">Alle anhaken</button>'
       + '<button type="button" data-action="keine">Keine</button>'
       + '</div>';
 
-    html += `<ul class="bm-liste">${this.profil.teile.map((t) => this.zeileHtml(t)).join('')}</ul>`;
+    html += `<ul class="rfl-liste">${this.profil.teile.map((t) => this.zeileHtml(t)).join('')}</ul>`;
 
-    html += '<footer class="bm-footer">'
-      + `<label>An <select class="bm-ziel">${this.zielOptionen()}</select></label>`
-      + '<button type="button" class="bm-primary" data-action="senden">'
+    html += '<footer class="rfl-footer">'
+      + `<label>An <select class="rfl-ziel">${this.zielOptionen()}</select></label>`
+      + '<button type="button" class="rfl-primary" data-action="senden">'
       + '<i class="fa-solid fa-paper-plane"></i> Wurfanforderung senden</button>'
       + '</footer>';
 
@@ -351,24 +351,24 @@ class ErnteApp extends ApplicationV2 {
   }
 
   static onAlle() {
-    this.element.querySelectorAll('.bm-take:not([disabled])')
+    this.element.querySelectorAll('.rfl-take:not([disabled])')
       .forEach((b) => { b.checked = true; });
   }
 
   static onKeine() {
-    this.element.querySelectorAll('.bm-take').forEach((b) => { b.checked = false; });
+    this.element.querySelectorAll('.rfl-take').forEach((b) => { b.checked = false; });
   }
 
   /** Liest die Zeilen aus dem Dialog, samt der Änderungen des SL. */
   auswahl() {
     const gewaehlt = [];
-    this.element.querySelectorAll('.bm-take:checked').forEach((box) => {
+    this.element.querySelectorAll('.rfl-take:checked').forEach((box) => {
       const id = box.dataset.id;
       const teil = this.profil.teile.find((t) => t.id === id);
       if (!teil) return;
 
-      const skillSel = this.element.querySelector(`.bm-skill-sel[data-id="${id}"]`);
-      const dcFeld = this.element.querySelector(`.bm-dc[data-id="${id}"]`);
+      const skillSel = this.element.querySelector(`.rfl-skill-sel[data-id="${id}"]`);
+      const dcFeld = this.element.querySelector(`.rfl-dc[data-id="${id}"]`);
 
       gewaehlt.push({
         ...teil,
@@ -382,14 +382,14 @@ class ErnteApp extends ApplicationV2 {
   static async onSenden() {
     const teile = this.auswahl();
     if (!teile.length) {
-      this.message = { level: 'bm-warn', text: 'Nichts angehakt.' };
+      this.message = { level: 'rfl-warn', text: 'Nichts angehakt.' };
       return this.render();
     }
 
-    const zielId = this.element.querySelector('.bm-ziel')?.value;
+    const zielId = this.element.querySelector('.rfl-ziel')?.value;
     const ziel = zielId ? game.actors.get(zielId) : null;
     if (!ziel) {
-      this.message = { level: 'bm-bad', text: 'Kein Charakter ausgewählt.' };
+      this.message = { level: 'rfl-bad', text: 'Kein Charakter ausgewählt.' };
       return this.render();
     }
 
@@ -402,7 +402,7 @@ class ErnteApp extends ApplicationV2 {
       const daten = { teil, kreatur: this.kreatur, zielId: ziel.id, zielName: ziel.name };
       return {
         content: anforderungHtml(daten, false),
-        speaker: ChatMessage.getSpeaker({ alias: 'Beutemeister' }),
+        speaker: ChatMessage.getSpeaker({ alias: 'Roll for Loot' }),
         whisper: empfaenger,
         flags: { [MODULE_ID]: { typ: 'anforderung', ...daten } },
       };
@@ -411,12 +411,12 @@ class ErnteApp extends ApplicationV2 {
     try {
       await ChatMessage.implementation.createDocuments(nachrichten);
       this.message = {
-        level: 'bm-ok',
+        level: 'rfl-ok',
         text: `${teile.length} Anforderung(en) an ${ziel.name} geschickt.`,
       };
       ErnteApp.onKeine.call(this);
     } catch (err) {
-      this.message = { level: 'bm-bad', text: `Fehlgeschlagen: ${err.message}` };
+      this.message = { level: 'rfl-bad', text: `Fehlgeschlagen: ${err.message}` };
       console.error(`${MODULE_ID} |`, err);
     }
     return this.render();
@@ -453,18 +453,18 @@ async function aufWuerfeln(message) {
 
   const actor = game.actors.get(daten.zielId);
   if (!actor) {
-    ui.notifications.warn('Beutemeister: Der angeforderte Charakter ist hier nicht zu finden.');
+    ui.notifications.warn('Roll for Loot: Der angeforderte Charakter ist hier nicht zu finden.');
     return;
   }
   if (!actor.isOwner && !game.user.isGM) {
-    ui.notifications.warn('Beutemeister: Das ist nicht dein Charakter.');
+    ui.notifications.warn('Roll for Loot: Das ist nicht dein Charakter.');
     return;
   }
 
   const probe = await probeWerfen(actor, daten.teil.skill);
   if (!probe) return; // abgebrochen
 
-  const ergebnis = window.Beutemeister.resolve({
+  const ergebnis = window.RollForLoot.resolve({
     total: probe.total,
     die: probe.die,
     dc: daten.teil.dc,
@@ -506,7 +506,7 @@ async function aufEintragen(message) {
   if (eingabe === null || Number.isNaN(eingabe)) return;
 
   const actor = game.actors.get(daten.zielId);
-  const ergebnis = window.Beutemeister.resolve({
+  const ergebnis = window.RollForLoot.resolve({
     total: eingabe,
     die: null, // von Hand gesetzt: keine Augenzahl, also kein Patzer
     dc: daten.teil.dc,
@@ -531,22 +531,22 @@ async function aufEinsacken(message) {
 
   const actor = game.actors.get(daten.zielId);
   if (!actor) {
-    ui.notifications.warn('Beutemeister: Der Charakter ist hier nicht zu finden.');
+    ui.notifications.warn('Roll for Loot: Der Charakter ist hier nicht zu finden.');
     return;
   }
   if (!actor.isOwner && !game.user.isGM) {
-    ui.notifications.warn('Beutemeister: Das ist nicht dein Charakter.');
+    ui.notifications.warn('Roll for Loot: Das ist nicht dein Charakter.');
     return;
   }
 
-  const item = window.Beutemeister.toItem(daten.ergebnis, daten.kreatur, daten.check);
+  const item = window.RollForLoot.toItem(daten.ergebnis, daten.kreatur, daten.check);
   if (!item) return;
 
   try {
     await actor.createEmbeddedDocuments('Item', [item]);
     ui.notifications.info(`${item.name} liegt im Rucksack von ${actor.name}.`);
   } catch (err) {
-    ui.notifications.error(`Beutemeister: ${err.message}`);
+    ui.notifications.error(`Roll for Loot: ${err.message}`);
     console.error(`${MODULE_ID} |`, err);
     return;
   }
@@ -583,7 +583,7 @@ function karteVerdrahten(message, element) {
   if (!el) return;
 
   // Was nur der SL darf, sieht auch nur der SL.
-  if (!game.user.isGM) el.querySelectorAll('.bm-gm').forEach((b) => b.remove());
+  if (!game.user.isGM) el.querySelectorAll('.rfl-gm').forEach((b) => b.remove());
 
   /*
    * Der Würfelknopf gehört dem angeforderten Spieler. Alle anderen sollen
@@ -592,25 +592,25 @@ function karteVerdrahten(message, element) {
   if (daten.typ === 'anforderung') {
     const actor = game.actors.get(daten.zielId);
     const meiner = game.user.isGM || (actor && actor.isOwner);
-    const knopf = el.querySelector('[data-bm="wuerfeln"]');
+    const knopf = el.querySelector('[data-rfl="wuerfeln"]');
     if (knopf && !meiner) {
       knopf.disabled = true;
       knopf.title = `Wartet auf ${daten.zielName}.`;
     }
     if (message.getFlag(MODULE_ID, 'erledigt')) {
-      el.querySelectorAll('.bm-knoepfe').forEach((b) => b.remove());
+      el.querySelectorAll('.rfl-knoepfe').forEach((b) => b.remove());
     }
   }
 
-  el.querySelectorAll('[data-bm]').forEach((knopf) => {
+  el.querySelectorAll('[data-rfl]').forEach((knopf) => {
     knopf.addEventListener('click', async (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
       knopf.disabled = true;
       try {
-        if (knopf.dataset.bm === 'wuerfeln') await aufWuerfeln(message);
-        else if (knopf.dataset.bm === 'eintragen') await aufEintragen(message);
-        else if (knopf.dataset.bm === 'einsacken') await aufEinsacken(message);
+        if (knopf.dataset.rfl === 'wuerfeln') await aufWuerfeln(message);
+        else if (knopf.dataset.rfl === 'eintragen') await aufEintragen(message);
+        else if (knopf.dataset.rfl === 'einsacken') await aufEinsacken(message);
       } finally {
         knopf.disabled = false;
       }
@@ -629,7 +629,7 @@ Hooks.on('renderChatMessage', (message, html) => {
 
 function oeffnen(actor) {
   if (!actor) {
-    ui.notifications.warn('Beutemeister: Kein Token ausgewählt.');
+    ui.notifications.warn('Roll for Loot: Kein Token ausgewählt.');
     return null;
   }
   const app = new ErnteApp(actor);
@@ -642,14 +642,14 @@ Hooks.on('renderTokenHUD', (hud, html, data) => {
 
   const el = html instanceof HTMLElement ? html : html?.[0];
   const spalte = el?.querySelector('.col.right');
-  if (!spalte || spalte.querySelector('.bm-hud')) return;
+  if (!spalte || spalte.querySelector('.rfl-hud')) return;
 
   const token = canvas.tokens.get(data._id);
   if (!token?.actor || token.actor.type === 'character') return;
 
   const knopf = document.createElement('button');
   knopf.type = 'button';
-  knopf.className = 'control-icon bm-hud';
+  knopf.className = 'control-icon rfl-hud';
   knopf.dataset.tooltip = 'Ernten';
   knopf.innerHTML = '<i class="fa-solid fa-knife-kitchen"></i>';
   knopf.addEventListener('click', () => {
@@ -685,7 +685,7 @@ Hooks.once('init', () => {
 });
 
 Hooks.once('ready', () => {
-  window.Beutemeister = Object.assign(window.Beutemeister || {}, require('index'), {
+  window.RollForLoot = Object.assign(window.RollForLoot || {}, require('index'), {
     open: oeffnen,
     App: ErnteApp,
     creatureFrom,
@@ -700,5 +700,5 @@ Hooks.once('ready', () => {
     }
   });
 
-  console.log('Beutemeister bereit. Token anklicken, Messer drücken.');
+  console.log('Roll for Loot bereit. Token anklicken, Messer drücken.');
 });

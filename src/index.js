@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Was der Beutemeister nach außen anbietet.
+ * Was Roll for Loot nach außen anbietet.
  *
  * Eine Stelle, an der alles zusammenläuft: Das Foundry-Modul, die Tests und
  * eine spätere Kommandozeile greifen hierauf zu und nicht auf die einzelnen

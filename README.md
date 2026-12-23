@@ -1,4 +1,4 @@
-# Beutemeister
+# Roll for Loot
 
 Ernten und Plündern für Foundry VTT (dnd5e), auf Deutsch.
 
@@ -78,7 +78,7 @@ mantikor: { alias: 'manticore' },
 ```
 
 Dann `npm run build` und Foundry neu laden. Mehr ist nicht nötig — die Werte
-skaliert der Beutemeister selbst.
+skaliert das Modul selbst.
 
 ### Skalierung
 
@@ -112,12 +112,12 @@ Aus dem Repo:
 npm run build
 ```
 
-Dann den Ordner `module/` nach `Data/modules/beutemeister/` kopieren. Zum
+Dann den Ordner `module/` nach `Data/modules/roll-for-loot/` kopieren. Zum
 Entwickeln ist eine Verknüpfung bequemer, weil jedes `npm run build` sofort
 wirkt:
 
 ```powershell
-New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\FoundryVTT\Data\modules\beutemeister" -Target "<Repo>\module"
+New-Item -ItemType Junction -Path "$env:LOCALAPPDATA\FoundryVTT\Data\modules\roll-for-loot" -Target "<Repo>\module"
 ```
 
 Foundry liest Module beim Start ein. Wer die Verknüpfung bei laufendem Server
@@ -153,8 +153,8 @@ npm test
 In der Konsole:
 
 ```js
-Beutemeister.open(game.actors.getName('Troll'));   // Dialog öffnen
-Beutemeister.profile({ name: 'Aboleth', type: 'aberration', cr: 10 });
+RollForLoot.open(game.actors.getName('Troll'));   // Dialog öffnen
+RollForLoot.profile({ name: 'Aboleth', type: 'aberration', cr: 10 });
 ```
 
 ## Lizenz

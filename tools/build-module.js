@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Packt den Beutemeister in ein Foundry-Modul.
+ * Packt Roll for Loot in ein Foundry-Modul.
  *
  * Der Lader und die Oberfläche landen in einer Datei, weil die Oberfläche
  * require() benutzt. Alles unter module/ ist erzeugt - geändert wird in src/
@@ -22,7 +22,7 @@ function main() {
 
   const script = [
     '/*',
-    ' * Beutemeister for Foundry VTT.',
+    ' * Roll for Loot for Foundry VTT.',
     ' *',
     ' * Gebaut von tools/build-module.js - diese Datei nicht bearbeiten.',
     ' * Die Tabellen kommen aus src/, die Oberfläche aus tools/module/main.js.',
@@ -37,8 +37,8 @@ function main() {
   fs.mkdirSync(path.join(TARGET, 'styles'), { recursive: true });
 
   fs.writeFileSync(path.join(TARGET, 'module.json'), manifest, 'utf8');
-  fs.writeFileSync(path.join(TARGET, 'styles', 'beutemeister.css'), style, 'utf8');
-  fs.writeFileSync(path.join(TARGET, 'scripts', 'beutemeister.js'), script, 'utf8');
+  fs.writeFileSync(path.join(TARGET, 'styles', 'roll-for-loot.css'), style, 'utf8');
+  fs.writeFileSync(path.join(TARGET, 'scripts', 'roll-for-loot.js'), script, 'utf8');
 
   const kb = (Buffer.byteLength(script, 'utf8') / 1024).toFixed(1);
   console.log(`  module/ geschrieben (${kb} KB Skript, ${MODULES.length} Dateien)`);

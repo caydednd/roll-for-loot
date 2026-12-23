@@ -4,7 +4,7 @@
  * Baut die ZIP-Datei für ein Release.
  *
  * Foundry erwartet im Archiv die Modulordner auf oberster Ebene, nicht einen
- * Ordner "beutemeister" darum herum - mit Ordner darum findet der Installer
+ * Ordner "roll-for-loot" darum herum - mit Ordner darum findet der Installer
  * die module.json nicht.
  */
 
@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const MODULE = path.join(ROOT, 'module');
-const ZIEL = path.join(ROOT, 'beutemeister.zip');
+const ZIEL = path.join(ROOT, 'roll-for-loot.zip');
 
 function main() {
   if (!fs.existsSync(path.join(MODULE, 'module.json'))) {
@@ -34,7 +34,7 @@ function main() {
   ], { stdio: 'inherit' });
 
   const kb = (fs.statSync(ZIEL).size / 1024).toFixed(1);
-  console.log(`  beutemeister.zip geschrieben (${kb} KB)`);
+  console.log(`  roll-for-loot.zip geschrieben (${kb} KB)`);
 }
 
 main();

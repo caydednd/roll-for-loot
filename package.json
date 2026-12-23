@@ -1,5 +1,5 @@
 {
-  "name": "beutemeister",
+  "name": "roll-for-loot",
   "version": "0.1.0",
   "description": "Ernten und Pluendern fuer Foundry VTT (dnd5e): Wurfanforderung an den Spieler, gestaffelte Beute nach Ergebnis",
   "private": true,
