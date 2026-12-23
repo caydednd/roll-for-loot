@@ -1,0 +1,13 @@
+{
+  "name": "beutemeister",
+  "version": "0.1.0",
+  "description": "Ernten und Pluendern fuer Foundry VTT (dnd5e): Wurfanforderung an den Spieler, gestaffelte Beute nach Ergebnis",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/",
+    "build": "node tools/build-module.js",
+    "zip": "node tools/build-zip.js"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "beutemeister",
+  "title": "Beutemeister",
+  "description": "Ernten und Plündern am Spieltisch: Der SL schickt dem Spieler eine Wurfanforderung, und was dabei herauskommt, hängt daran, wie gut der Wurf war. Kennt eigene Einträge für bekannte Monster und fällt für alles andere auf die Kreaturenart zurück.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "caydednd",
+      "url": "https://github.com/caydednd/beutemeister"
+    }
+  ],
+  "url": "https://github.com/caydednd/beutemeister",
+  "readme": "https://github.com/caydednd/beutemeister#readme",
+  "manifest": "https://github.com/caydednd/beutemeister/releases/latest/download/module.json",
+  "download": "https://github.com/caydednd/beutemeister/releases/download/v0.1.0/beutemeister.zip",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.350"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "4.0.0",
+          "verified": "5.1.10"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/beutemeister.js"
+  ],
+  "styles": [
+    "styles/beutemeister.css"
+  ],
+  "socket": true
+}
